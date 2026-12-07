@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Диаграммы рассеивания · 8 класс</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=PT+Serif:ital,wght@0,400;0,700;1,400;1,700&family=Amiri&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%}
+body{font-family:"Nunito","Segoe UI",Arial,sans-serif;color:#1d2346}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+
+/* ============ ПРЕЗЕНТАЦИЯ ============ */
+body.deckmode{background:#2b2116;overflow:hidden}
+body.rsmode #viewport{display:none}
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#deck{position:relative;width:1280px;height:720px;transform-origin:center center;flex:none}
+.slide{position:absolute;inset:0;background:#fbf3e6;overflow:hidden;display:none;border-radius:6px}
+.slide.active{display:block}
+.slide::before{content:"";position:absolute;width:520px;height:420px;border-radius:50%;background:#f9e4c8;left:-260px;top:-230px}
+.slide::after{content:"";position:absolute;width:480px;height:360px;border-radius:50%;background:#f9e4c8;right:-240px;bottom:-230px}
+.slide aside{display:none}
+.inner{position:absolute;inset:0;padding:74px 64px 66px 64px;z-index:2}
+.stagetag{position:absolute;top:22px;left:64px;z-index:3;background:#f58a27;color:#fff;font-size:17px;padding:6px 16px 7px;border-radius:16px 16px 16px 4px}
+.stagetag b{font-weight:800}
+#deck h1{font-family:"PT Serif",Georgia,serif;font-weight:700;font-size:54px;line-height:1.06}
+#deck h2{font-family:"PT Serif",Georgia,serif;font-weight:700;font-size:38px;line-height:1.1;margin-bottom:16px}
+#deck h3{font-size:23px;font-weight:800;color:#e8741a;margin-bottom:8px}
+#deck p,#deck li{font-size:24px;line-height:1.36}
+#deck .lead{font-size:26px;margin-bottom:14px}
+.muted{color:#6b5a4a}
+.orange{color:#e8741a}.green{color:#3f8a3a}.blue{color:#3c6fa8}.red{color:#c94a3a}
+.row{display:flex;gap:22px}
+.col{flex:1;min-width:0}
+#deck .card{background:#fffaf3;border:2px solid #f6c597;border-radius:24px;padding:18px 22px;position:relative}
+#deck .card.soft{background:#fce3c6;border-color:#fce3c6}
+#deck .card.blue{background:#e6f0fa;border-color:#bcd4ee}
+#deck .card.green{background:#eaf4e1;border-color:#c5dfb0}
+.rule{background:#fff3c4;border:3px solid #f2c94c;border-radius:22px;padding:14px 22px;font-size:24px;line-height:1.35}
+.rule b{color:#b8650f}
+.num{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:#f58a27;color:#fff;font-weight:800;font-size:20px;margin-right:12px;flex:none}
+.list{list-style:none}
+.list li{display:flex;align-items:center;margin:8px 0}
+.step{opacity:0;transform:translateY(10px);transition:opacity .35s,transform .35s}
+.step.shown{opacity:1;transform:none}
+.ans{display:inline-flex;align-items:center;justify-content:center;min-width:52px;min-height:40px;border-radius:12px;padding:0 10px;cursor:pointer;vertical-align:middle}
+.ans:not(.shown){background:#fff;border:2px dashed #f5b27a}
+.ans:not(.shown)>*{visibility:hidden}
+.ans.shown{color:#2f7d32;background:#eaf6e3;border:2px solid #b9dca6;font-weight:700}
+.btn-o{border:none;border-radius:14px;padding:9px 18px;font-size:19px;font-weight:800;background:#f58a27;color:#fff;font-family:inherit;white-space:nowrap}
+.btn-o.ghost{background:#fff;color:#8a6a4a;border:2px solid #f1d6b6}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.tile{background:#fffaf3;border:2px solid #f6c597;border-radius:22px;padding:14px 16px}
+.tile .e{font-size:34px;line-height:1}
+.tile b{display:block;font-size:21px;margin-top:4px}
+.tile>span{display:block;font-size:17px;color:#6b5a4a;margin-top:4px;line-height:1.3}
+table.st{border-collapse:separate;border-spacing:0;border-radius:14px;overflow:hidden;background:#fffaf3;border:2px solid #f6d3b2}
+table.st th{background:#f9c393;color:#4a2e14;padding:7px 16px;font-weight:800;font-size:21px;text-align:center}
+table.st td{padding:6px 16px;border-top:1.5px solid #f6d3b2;font-size:22px;text-align:center}
+table.st td.q{background:#fff6dc}
+#bar{position:absolute;left:0;right:0;bottom:0;height:46px;z-index:20;display:flex;align-items:center;gap:6px;padding:0 14px;background:rgba(255,250,243,.94);border-top:1px solid #f1d6b6}
+#bar .st{flex:1;height:28px;border-radius:14px;background:#f6e2c9;font-size:12.5px;display:flex;align-items:center;justify-content:center;color:#8a6a4a;cursor:pointer;white-space:nowrap;overflow:hidden;padding:0 6px}
+#bar .st.done{background:#f9c393;color:#5a3a1a}
+#bar .st.cur{background:#f58a27;color:#fff;font-weight:800}
+#bar .nb{min-width:36px;height:30px;border-radius:10px;border:none;background:#1d2346;color:#fff;font-size:15px;padding:0 8px}
+#bar .nb.on{background:#f58a27}
+#bar .cnt{font-size:13px;color:#8a6a4a;width:46px;text-align:center}
+#notes{position:absolute;left:14px;right:14px;bottom:54px;z-index:21;background:#1d2346;color:#fff;border-radius:16px;padding:14px 20px;font-size:17px;line-height:1.45;display:none;max-height:300px;overflow:auto}
+#notes b{color:#f9b26f}
+#notes.on{display:block}
+
+/* формулы */
+.fm{font-family:"PT Serif",Georgia,serif;white-space:nowrap}
+.fm i{font-style:italic}
+.ov{display:inline-block;border-top:.09em solid currentColor;line-height:1.05;padding-top:.04em}
+.rt{display:inline-flex;align-items:stretch;vertical-align:middle}
+.rt>.rs{font-size:1.25em;line-height:1;transform:translateY(-.02em);margin-right:-.02em}
+.rt>.rc{border-top:.08em solid currentColor;padding:.12em .18em 0 .14em;display:inline-flex;align-items:center}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.15}
+.fr>span:first-child{border-bottom:.07em solid currentColor;padding:0 .2em .05em}
+.fr>span:last-child{padding-top:.05em}
+.big{font-size:54px}
+.fbox{background:#fff;border:3px solid #f6c597;border-radius:22px;padding:14px 26px;display:inline-flex;align-items:center;justify-content:center}
+
+/* слайд 1 */
+.dua{position:absolute;right:70px;top:120px;width:500px;background:#ffd23f;border-radius:60px;padding:30px 34px;text-align:center;box-shadow:0 0 0 14px #ffe07a;z-index:2}
+
+/* мини-ряды */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{background:#fff;border:2px solid #f1d6b6;border-radius:12px;padding:4px 12px;font-weight:800;font-size:22px;font-variant-numeric:tabular-nums}
+
+/* задания */
+.taskhd{display:flex;align-items:center;gap:16px;margin-bottom:12px}
+.taskhd .tn{background:#1d2346;color:#fff;border-radius:18px;padding:6px 16px;font-weight:800;font-size:22px;white-space:nowrap}
+.qrow{display:flex;align-items:center;gap:14px;background:#fffaf3;border:2px solid #f6c597;border-radius:18px;padding:10px 18px;margin-bottom:10px}
+.qrow .l{font-weight:800;color:#e8741a;font-size:24px;width:40px}
+.qrow p{flex:1}
+.qrow .ans,.pair .ans{font-size:22px}
+.ln{display:flex;align-items:center;gap:10px;margin:6px 0}
+
+/* физминутка */
+.pair{display:grid;grid-template-columns:60px 1fr 60px 1fr 1.1fr;gap:10px;align-items:center;background:#fff;border:2px solid #f6c597;border-radius:18px;padding:8px 14px;margin-bottom:9px}
+.pair .k{font-weight:800;color:#8a6a4a;font-size:20px;text-align:center}
+.pair .s{font-family:ui-monospace,Consolas,monospace;font-size:21px;font-weight:700}
+
+/* ============ ИССЛЕДОВАНИЕ ============ */
+#rs{display:none;background:#FBF7F2;min-height:100%;color:#2B2440;font-size:17px;line-height:1.5}
+body.rsmode{background:#FBF7F2;overflow:auto}
+body.rsmode #rs{display:block}
+#rs h1,#rs h2,#rs h3{font-family:"PT Serif",Georgia,serif;line-height:1.2}
+#rs h1{font-size:clamp(26px,5vw,38px)}
+#rs h2{font-size:clamp(21px,3.6vw,27px)}
+#rs h3{font-size:18px}
+#rs .wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+@media (min-width:1000px){#rs .wrap{padding:0 32px}}
+#rs header{position:sticky;top:0;z-index:20;background:#FBF7F2;border-bottom:1px solid #ECE4DA}
+#rs header .wrap{display:flex;align-items:center;gap:10px;min-height:56px}
+#rs .tl{font-weight:800;color:#e8741a}
+#rs .sub{font-size:14px;color:#5D5672}
+@media (max-width:480px){#rs .sub{display:none}#rs .tl{font-size:15px}}
+#rs .tolesson{margin-left:auto;font-size:14px;color:#5D5672;text-decoration:underline;background:none;border:none}
+#rs main{padding:22px 0 60px}
+#rs .eyebrow{display:inline-flex;gap:8px;align-items:center;font-size:14px;font-weight:800;color:#C9482A;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;flex-wrap:wrap}
+#rs .eyebrow span{color:#5D5672;background:#fff;border:1.5px solid #ECE4DA;border-radius:999px;padding:2px 10px;text-transform:none;letter-spacing:0}
+#rs .lead{font-size:18px;color:#5D5672;margin-top:8px}
+#rs .card{background:#fff;border-radius:20px;box-shadow:0 6px 24px rgba(60,40,120,.08);padding:20px;margin-top:18px}
+#rs .card.amber{background:#FFF4D1;box-shadow:none}
+#rs .card.soft{background:#fce3c6;box-shadow:none}
+#rs .card.lock{opacity:.6}
+#rs .bn{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#f58a27;color:#fff;font-weight:800;font-size:15px;margin-right:10px;vertical-align:2px}
+#rs label.f{display:block;margin-top:12px}
+#rs label.f>span{display:block;font-weight:800;margin-bottom:5px}
+#rs input[type=text],#rs textarea{width:100%;border:2px solid #ECE4DA;background:#fff;border-radius:12px;padding:10px 12px;font-size:16px;outline:none}
+#rs textarea{min-height:70px;resize:vertical}
+#rs input[type=text]:focus,#rs textarea:focus{border-color:#f58a27;box-shadow:0 0 0 4px #fce3c6}
+#rs .g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:600px){#rs .g2{grid-template-columns:1fr}}
+#rs .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+#rs .pill{border:2px solid #ECE4DA;background:#fff;border-radius:999px;padding:8px 14px;font-weight:700;min-height:42px}
+#rs .pill.sel{background:#f58a27;border-color:#f58a27;color:#fff}
+#rs .pill.okp{background:#1F9E85;border-color:#1F9E85;color:#fff}
+#rs .pill.nop{background:#C9482A;border-color:#C9482A;color:#fff}
+#rs .vcards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+@media (max-width:640px){#rs .vcards{grid-template-columns:1fr 1fr}}
+#rs .vc{border:2px solid #ECE4DA;background:#fff;border-radius:16px;padding:10px;text-align:left;min-height:84px}
+#rs .vc .e{font-size:26px;display:block}
+#rs .vc b{display:block;font-size:15px}
+#rs .vc small{color:#5D5672;font-size:13px}
+#rs .vc.sel{border-color:#f58a27;background:#fff3e6;box-shadow:0 0 0 3px #fce3c6}
+#rs .series{display:grid;gap:10px;margin-top:12px}
+#rs .ser{border:2px solid #ECE4DA;border-radius:16px;padding:10px 12px}
+#rs .ser .nm{font-weight:800;margin-bottom:6px}
+#rs .ser .nm em{font-style:normal;display:inline-block;width:26px;height:26px;border-radius:50%;background:#1d2346;color:#fff;text-align:center;line-height:26px;margin-right:6px;font-size:14px}
+#rs .chips span{font-size:17px;padding:3px 10px;border-radius:10px}
+#rs table.grid{width:100%;border-collapse:collapse;margin-top:8px;border:2px solid #d8c7b0;background:#fff;font-variant-numeric:tabular-nums}
+#rs table.grid th{background:#f9c393;color:#4a2e14;font-size:14px;font-weight:800;padding:6px 4px;border:1px solid #d8c7b0;text-align:center;line-height:1.15}
+#rs table.grid td{border:1px solid #e3d6c4;padding:0;text-align:center;font-weight:800;font-size:16px;height:38px}
+#rs table.grid td.nm{background:#fffaf3;text-align:left;padding:0 10px;font-size:15px;white-space:nowrap}
+#rs table.grid td.nm small{font-weight:600;color:#5D5672;font-size:13px;margin-left:4px}
+#rs table.grid td.x{background:#fffaf3}
+#rs table.grid td.sq{background:#e6f0fa;color:#2f5f9e}
+#rs table.grid input[type=text]{display:block;width:100%;height:38px;border:none;border-radius:0;background:transparent;padding:0 4px;text-align:center;font-weight:800;font-size:16px;box-shadow:none}
+#rs table.grid input[type=text]:focus{background:#fff3e6;box-shadow:inset 0 0 0 2px #f58a27;border:none}
+#rs table.grid input.ok{background:#E3F6EF;color:#16735f}
+#rs table.grid input.no{background:#FDE6E1;color:#a3341c}
+#rs table.grid input::placeholder{color:#cbbfae}
+#rs table.grid .split{border-left:3px solid #d8c7b0}
+#rs table.calc td.nm{width:34%}
+#rs .devbox{border:2px solid #ECE4DA;border-radius:16px;padding:10px;margin-top:10px;background:#FFFDF8}
+#rs .devbox h3{font-family:"Nunito",sans-serif;font-weight:800;font-size:17px}
+#rs .devsum{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+#rs .devsum span{background:#FFF4D1;border-radius:10px;padding:3px 10px;font-size:14px;font-weight:700}
+#rs .devsum b{font-variant-numeric:tabular-nums}
+#rs .btn{border:0;border-radius:14px;padding:12px 20px;font-weight:800;font-size:16px;min-height:48px}
+#rs .btn.mint{background:#1F9E85;color:#fff}
+#rs .btn.or{background:#f58a27;color:#fff}
+#rs .btn.ghost{background:#fff;border:2px solid #ECE4DA;color:#5D5672}
+#rs .btn.coral{background:#C9482A;color:#fff;text-decoration:none;display:inline-flex;align-items:center}
+#rs .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+#rs .fb{font-weight:800;margin-top:8px;min-height:1.3em}
+#rs .fb.ok{color:#1F9E85}#rs .fb.no{color:#C9482A}
+#rs details{margin-top:12px;background:#FFF4D1;border-radius:14px;padding:0 14px}
+#rs details.w{background:#fff;border:2px solid #ECE4DA}
+#rs summary{cursor:pointer;font-weight:800;padding:10px 0}
+#rs details .in{padding-bottom:12px}
+#rs details .in p{margin:4px 0}
+#rs .fm{font-size:1.1em}
+#rs .q{border:2px solid #ECE4DA;border-radius:16px;padding:14px;margin-top:12px}
+#rs .q.ok{border-color:#7cc36a;background:#F4FCF9}
+#rs .q.no{border-color:#e59a88;background:#FFF8F5}
+#rs .q .qq{font-weight:800}
+#rs .q .lv{display:inline-block;font-size:13px;font-weight:800;border-radius:999px;padding:2px 10px;background:#e6f0fa;color:#2f5f9e;margin-bottom:6px}
+#rs .cbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+#rs .cbs label{display:inline-flex;align-items:center;gap:6px;border:2px solid #ECE4DA;border-radius:12px;padding:6px 10px;background:#fff;font-weight:700;cursor:pointer}
+#rs .cbs input{width:18px;height:18px;accent-color:#f58a27}
+#rs .ar2{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center}
+#rs .ar2 input[type=text]{width:110px}
+#rs .go{border:none;border-radius:12px;padding:8px 16px;font-weight:800;background:#f58a27;color:#fff;white-space:nowrap;min-height:42px}
+#rs .badge{display:flex;gap:10px;align-items:center;border:2px dashed #ECE4DA;border-radius:14px;padding:10px 12px;margin-top:8px;font-weight:700}
+#rs .badge .i{font-size:24px}
+#rs .badge.won{border-style:solid;border-color:#1F9E85;background:#F4FCF9}
+#rs .serpick{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+#rs .status{font-weight:700;font-size:15px}
+#rs .status.okk{color:#1F9E85}#rs .status.warn{color:#C9482A}
+#rs .howto{counter-reset:s;list-style:none;display:grid;gap:8px;margin-top:12px}
+#rs .howto li{position:relative;padding:10px 12px 10px 48px;background:#fff;border-radius:12px}
+#rs .howto li::before{counter-increment:s;content:counter(s);position:absolute;left:12px;top:9px;width:26px;height:26px;border-radius:50%;background:#f58a27;color:#fff;font-weight:800;display:grid;place-items:center;font-size:14px}
+#rs pre{white-space:pre-wrap;font-family:inherit;font-size:14px;padding-bottom:12px}
+#rs .small{font-size:14px;color:#5D5672}
+#rs .reset{background:none;border:0;color:#5D5672;text-decoration:underline;font-size:14px;margin-top:22px}
+#rs .confirm{display:none;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}
+#rs .confirm.show{display:flex}
+#rs .confirm button{border:0;border-radius:10px;padding:8px 14px;font-weight:800}
+#rs .note{background:#e6f0fa;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:15px}
+.toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%) translateY(20px);background:#1d2346;color:#fff;padding:12px 18px;border-radius:14px;font-weight:700;opacity:0;pointer-events:none;transition:.3s;z-index:50;max-width:calc(100% - 32px);text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%)}
+</style>
+</head>
+<body class="deckmode">
+
+<div id="viewport"><div id="deck">
+
+<!-- 1 -->
+<section class="slide" data-stage="1"><div class="stagetag"><b>Этап 1</b> · Оргмомент · 1 мин</div>
+<div class="inner">
+  <div style="margin-top:50px;width:620px">
+    <p class="muted" style="font-size:24px">Вероятность и статистика · 8 класс</p>
+    <h1 style="margin-top:8px">Диаграммы<br>рассеивания</h1>
+    <p class="muted" style="margin-top:22px;font-size:22px">🔍 Ищем связь между двумя признаками</p>
+  </div>
+</div>
+<div class="dua">
+  <p style="font-size:26px">Ассаляму аляйкум, ребята!</p>
+  <p style="font-size:40px;margin:6px 0;font-family:'Amiri','Noto Naskh Arabic','DejaVu Sans',serif" dir="rtl">رَبِّ زِدْنِي عِلْمًا</p>
+  <p style="font-size:26px">«Рабби зидни ‘ильман»</p>
+  <p style="font-size:22px;margin-top:6px">Смысл: «Господи! Приумножь мои знания!»<br><span style="font-size:19px">(смысл 114 аята суры «Та-Ха»)</span></p>
+</div>
+<aside>Приветствие, проверка готовности. На столе: тетрадь, ручка, линейка. Телефон понадобится в конце урока для исследовательской работы. Управление: → / пробел / клик — следующий шаг, ← — назад, N — заметки, F — полный экран.</aside>
+</section>
+
+<!-- 2 -->
+<section class="slide" data-stage="2"><div class="stagetag"><b>Этап 2</b> · Актуализация · 4 мин</div>
+<div class="inner">
+  <h2>Повторим</h2>
+  <div class="row" style="align-items:flex-start">
+    <div class="col card">
+      <h3>Установите соответствие</h3>
+      <div style="display:grid;grid-template-columns:230px 1fr;gap:10px 14px;align-items:start">
+        <p style="font-size:20px"><b>1)</b> Среднее арифметическое</p><p style="font-size:19px"><b>А)</b> самое частое значение в наборе</p>
+        <p style="font-size:20px"><b>2)</b> Медиана</p><p style="font-size:19px"><b>Б)</b> разность между наибольшим и наименьшим</p>
+        <p style="font-size:20px"><b>3)</b> Размах</p><p style="font-size:19px"><b>В)</b> сумма чисел, деленная на их количество</p>
+        <p style="font-size:20px"><b>4)</b> Мода</p><p style="font-size:19px"><b>Г)</b> число, стоящее в середине упорядоченного ряда</p>
+      </div>
+      <p style="margin-top:12px;font-size:22px">Ответ: <span class="ans"><span>1 – В, 2 – Г, 3 – Б, 4 – А</span></span></p>
+    </div>
+    <div class="card blue" style="width:470px;flex:none">
+      <h3 style="color:#2f5f9e">Устно: ряд 1, 3, 5, 7</h3>
+      <div class="ln"><p style="font-size:21px">Среднее =</p><span class="ans"><span>4</span></span></div>
+      <div class="ln"><p style="font-size:21px">Медиана =</p><span class="ans"><span>4</span></span></div>
+      <div class="ln"><p style="font-size:21px">Размах =</p><span class="ans"><span>6</span></span></div>
+      <div class="ln"><p style="font-size:21px">Мода =</p><span class="ans"><span>нет</span></span></div>
+      <div class="ln"><p style="font-size:21px">Ст. отклонение S ≈</p><span class="ans"><span>≈ 2,24</span></span></div>
+    </div>
+  </div>
+</div>
+<aside>Соответствие — из презентации учителя. Устный счёт: обратите внимание, что дисперсию обозначаем D, стандартное отклонение — S. Это база для новой темы.</aside>
+</section>
+
+<!-- 3 -->
+<section class="slide" data-stage="3"><div class="stagetag"><b>Этап 3</b> · Мотивация · 3 мин</div>
+<div class="inner">
+  <h2>Зависит ли одно от другого? 🤔</h2>
+  <p class="muted" style="font-size:21px;margin:-6px 0 12px">У 10 учеников класса записали рост и вес:</p>
+  <table class="st" style="font-size:20px">
+    <tr><th>Рост, см</th><td>150</td><td>155</td><td>158</td><td>160</td><td>162</td><td>165</td><td>168</td><td>170</td><td>172</td><td>175</td></tr>
+    <tr><th>Вес, кг</th><td>42</td><td>47</td><td>46</td><td>52</td><td>54</td><td>55</td><td>57</td><td>60</td><td>62</td><td>65</td></tr>
+  </table>
+  <div class="row" style="margin-top:16px">
+    <div class="col card soft step"><p style="font-size:22px">Средний рост ≈ 163,5 см, средний вес ≈ 54 кг. Но средние <b>не говорят</b>, связаны ли рост и вес.</p></div>
+    <div class="col card green step"><p style="font-size:22px">Если нарисовать точки с координатами (рост; вес), получится картина — <b>диаграмма рассеивания</b>.</p></div>
+  </div>
+  <div class="rule step" style="margin-top:14px;text-align:center">Нужен инструмент, который показывает <b>связь двух признаков</b>. Это — диаграмма рассеивания.</div>
+</div>
+<aside>Проблемная ситуация. Спросить: «Похоже, что чем выше ученик, тем больше он весит. Как это увидеть?» Подвести к идее точек на координатной плоскости.</aside>
+</section>
+
+<!-- 4 -->
+<section class="slide" data-stage="4"><div class="stagetag"><b>Этап 4</b> · Тема и цель · 1 мин</div>
+<div class="inner">
+  <p class="muted" style="font-size:22px">Тема урока</p>
+  <h1 style="font-size:46px;margin:6px 0 24px">Диаграммы рассеивания</h1>
+  <div class="row">
+    <div class="col card">
+      <h3>План урока</h3>
+      <ul class="list">
+        <li><span class="num">1</span>Что такое диаграмма рассеивания</li>
+        <li><span class="num">2</span>Как её построить и прочитать</li>
+        <li><span class="num">3</span>Виды связи: прямая, обратная, нет связи</li>
+        <li><span class="num">4</span>Решаем задачи</li>
+        <li><span class="num">5</span>Исследование: сами ищем связи в данных</li>
+      </ul>
+    </div>
+    <div class="card soft" style="width:420px;flex:none">
+      <h3>К концу урока вы сможете</h3>
+      <p style="font-size:22px">строить диаграмму рассеивания по таблице и описывать, есть ли связь между признаками, и какая она.</p>
+    </div>
+  </div>
+</div>
+<aside>Ученики формулируют тему и цель по проблеме предыдущего слайда, учитель уточняет.</aside>
+</section>
+
+<!-- 5 -->
+<section class="slide" data-stage="5"><div class="stagetag"><b>Этап 5</b> · Новое знание · 12 мин</div>
+<div class="inner">
+  <h2>Что такое диаграмма рассеивания</h2>
+  <div class="rule"><b>Диаграмма рассеивания</b> — это точки на координатной плоскости. Каждая точка — один объект: её абсцисса — одно значение (признак X), ордината — другое (признак Y).</div>
+  <div class="row" style="margin-top:18px;align-items:center">
+    <div class="fbox fm big" style="width:480px">(x; y)</div>
+    <div class="col card blue"><p style="font-size:21px">✍️ По-другому её называют <b>точечной диаграммой</b> или <b>scatter plot</b>. По виду облака точек судят: растёт ли y при росте x, убывает или никакой закономерности нет.</p></div>
+  </div>
+  <div class="g3" style="margin-top:18px">
+    <div class="tile step"><div class="e">📈</div><b>Прямая связь</b><span>чем больше x, тем больше y (рост и вес)</span></div>
+    <div class="tile step"><div class="e">📉</div><b>Обратная связь</b><span>чем больше x, тем меньше y (скорость и время)</span></div>
+    <div class="tile step"><div class="e">☁️</div><b>Связи нет</b><span>облако точек без направления</span></div>
+  </div>
+</div>
+<aside>Запись в тетрадь: определение. Сразу показать три случая, чтобы ученики запомнили образ.</aside>
+</section>
+
+<!-- 6 -->
+<section class="slide" data-stage="5"><div class="stagetag"><b>Этап 5</b> · Новое знание · 12 мин</div>
+<div class="inner">
+  <h2>Как строить</h2>
+  <div class="row" style="align-items:stretch">
+    <div class="col card">
+      <h3>Шаги</h3>
+      <ol style="font-size:20px;padding-left:26px;line-height:1.5">
+        <li>Нарисуй оси: по горизонтали — X, по вертикали — Y.</li>
+        <li>Выбери масштаб так, чтобы все значения поместились.</li>
+        <li>Для каждой пары (x; y) поставь точку.</li>
+        <li>Посмотри, как «лежат» точки: вверх, вниз или без порядка.</li>
+      </ol>
+    </div>
+    <div class="col card step">
+      <h3>Пример: рост и вес</h3>
+      <p style="font-size:18px;margin-bottom:8px">Пары: (150;42), (155;47), (158;46), (160;52), (162;54), (165;55), (168;57), (170;60), (172;62), (175;65).</p>
+      <!-- Красивый SVG-график -->
+      <div style="background:#fff;border-radius:12px;border:2px solid #f1d6b6;padding:10px;margin-top:8px">
+        <svg viewBox="0 0 350 200" style="display:block;width:100%;height:auto">
+          <line x1="30" y1="180" x2="340" y2="180" stroke="#1d2346" stroke-width="2"/>
+          <line x1="30" y1="20" x2="30" y2="180" stroke="#1d2346" stroke-width="2"/>
+          <text x="185" y="195" text-anchor="middle" font-size="12" font-family="Nunito" fill="#6b5a4a" font-weight="800">Рост, см</text>
+          <text x="15" y="100" text-anchor="middle" font-size="12" font-family="Nunito" fill="#6b5a4a" font-weight="800" transform="rotate(-90 15 100)">Вес, кг</text>
+          <line x1="75" y1="180" x2="75" y2="185" stroke="#6b5a4a" stroke-width="1"/>
+          <text x="75" y="195" text-anchor="middle" font-size="10" font-family="Nunito" fill="#6b5a4a">150</text>
+          <line x1="120" y1="180" x2="120" y2="185" stroke="#6b5a4a" stroke-width="1"/>
+          <text x="120" y="195" text-anchor="middle" font-size="10" font-family="Nunito" fill="#6b5a4a">158</text>
+          <line x1="165" y1="180" x2="165" y2="185" stroke="#6b5a4a" stroke-width="1"/>
+          <text x="165" y="195" text-anchor="middle" font-size="10" font-family="Nunito" fill="#6b5a4a">162</text>
+          <line x1="210" y1="180" x2="210" y2="185" stroke="#6b5a4a" stroke-width="1"/>
+          <text x="210" y="195" text-anchor="middle" font-size="10" font-family="Nunito" fill="#6b5a4a">168</text>
+          <line x1="255" y1="180" x2="255" y2="185" stroke="#6b5a4a" stroke-width="1"/>
+          <text x="255" y="195" text-anchor="middle" font-size="10" font-family="Nunito" fill="#6b5a4a">172</text>
+          <line x1="300" y1="180" x2="300" y2="185" stroke="#6b5a4a" stroke-width="1"/>
+          <text x="300" y="195" text-anchor="middle" font-size="10" font-family="Nunito" fill="#6b5a4a">175</text>
+          <line x1="25" y1="140" x2="30" y2="140" stroke="#6b5a4a" stroke-width="1"/>
+          <text x="22" y="144" text-anchor="end" font-size="10" font-family="Nunito" fill="#6b5a4a">45</text>
+          <line x1="25" y1="100" x2="30" y2="100" stroke="#6b5a4a" stroke-width="1"/>
+          <text x="22" y="104" text-anchor="end" font-size="10" font-family="Nunito" fill="#6b5a4a">55</text>
+          <line x1="25" y1="60" x2="30" y2="60" stroke="#6b5a4a" stroke-width="1"/>
+          <text x="22" y="64" text-anchor="end" font-size="10" font-family="Nunito" fill="#6b5a4a">65</text>
+          <line x1="30" y1="155" x2="310" y2="35" stroke="#f58a27" stroke-width="2" stroke-dasharray="6 4" opacity="0.5"/>
+          <circle cx="30" cy="150" r="5" fill="#f58a27" stroke="#b8570a" stroke-width="2"/>
+          <circle cx="100" cy="125" r="5" fill="#f58a27" stroke="#b8570a" stroke-width="2"/>
+          <circle cx="130" cy="130" r="5" fill="#f58a27" stroke="#b8570a" stroke-width="2"/>
+          <circle cx="155" cy="108" r="5" fill="#f58a27" stroke="#b8570a" stroke-width="2"/>
+          <circle cx="180" cy="98" r="5" fill="#f58a27" stroke="#b8570a" stroke-width="2"/>
+          <circle cx="210" cy="90" r="5" fill="#f58a27" stroke="#b8570a" stroke-width="2"/>
+          <circle cx="235" cy="80" r="5" fill="#f58a27" stroke="#b8570a" stroke-width="2"/>
+          <circle cx="255" cy="65" r="5" fill="#f58a27" stroke="#b8570a" stroke-width="2"/>
+          <circle cx="275" cy="55" r="5" fill="#f58a27" stroke="#b8570a" stroke-width="2"/>
+          <circle cx="300" cy="45" r="5" fill="#f58a27" stroke="#b8570a" stroke-width="2"/>
+        </svg>
+      </div>
+      <p style="font-size:17px;margin-top:8px" class="muted">Точки вытянуты вверх направо — <b>прямая связь</b>.</p>
+    </div>
+  </div>
+  <div class="rule step" style="margin-top:14px;text-align:center">Диаграмма рассеивания показывает <b>форму связи</b>, а не причину.</div>
+</div>
+<aside>Важно проговорить: корреляция — не причинность. Пока без термина «корреляция», можно сказать «связь». Обратите внимание на наклонную линию — она показывает общую тенденцию.</aside>
+</section>
+
+<!-- 7 -->
+<section class="slide" data-stage="5"><div class="stagetag"><b>Этап 5</b> · Новое знание · 12 мин</div>
+<div class="inner">
+  <h2>Как читать диаграмму</h2>
+  <div class="g3">
+    <div class="tile"><div class="e">↗️</div><b>Прямая связь</b><span>точки идут снизу слева вверх направо. Пример: масса и объём.</span></div>
+    <div class="tile step"><div class="e">↘️</div><b>Обратная связь</b><span>точки идут сверху слева вниз направо. Пример: скорость и время.</span></div>
+    <div class="tile step"><div class="e">☁️</div><b>Нет связи</b><span>облако круглое, направления не видно. Пример: размер обуви и оценка.</span></div>
+  </div>
+  <div class="card blue step" style="margin-top:16px">
+    <p style="font-size:22px">🌡️ По оси X — средняя температура дня, по оси Y — число проданных мороженых. Если точки идут <b>вверх</b> — связь прямая: теплее → больше мороженого.</p>
+  </div>
+  <div class="card soft step" style="margin-top:12px"><p style="font-size:21px">🏭 На заводе смотрят связь между временем работы станка и числом бракованных деталей: если точки пошли вверх — пора обслуживать.</p></div>
+</div>
+<aside>Примеры из жизни, не обязательно точные данные. Обратить внимание: точка — один объект, а не среднее.</aside>
+</section>
+
+<!-- 8 -->
+<section class="slide" data-stage="6"><div class="stagetag"><b>Этап 6</b> · Физминутка · 2 мин</div>
+<div class="inner">
+  <h2>Какая связь? 🙋</h2>
+  <p class="lead" style="margin-top:-6px">Прямая — руки вверх-вправо 🙌, обратная — руки вниз-вправо 🤸, нет связи — хлопок 👏</p>
+  <div class="pair step"><span class="k">1)</span><span class="s">рост — масса</span><span class="k">→</span><span class="ans"><span>прямая</span></span></div>
+  <div class="pair step"><span class="k">2)</span><span class="s">скорость — время в пути</span><span class="k">→</span><span class="ans"><span>обратная</span></span></div>
+  <div class="pair step"><span class="k">3)</span><span class="s">размер обуви — оценка</span><span class="k">→</span><span class="ans"><span>связи нет</span></span></div>
+  <div class="pair step"><span class="k">4)</span><span class="s">температура — мороженое</span><span class="k">→</span><span class="ans"><span>прямая</span></span></div>
+  <div class="pair step"><span class="k">5)</span><span class="s">стаж — число ошибок</span><span class="k">→</span><span class="ans"><span>обратная</span></span></div>
+</div>
+<aside>Все встают. Учитель показывает пару, класс движением показывает ответ, затем открывается ответ.</aside>
+</section>
+
+<!-- 9 -->
+<section class="slide" data-stage="7"><div class="stagetag"><b>Этап 7</b> · Закрепление · 9 мин</div>
+<div class="inner">
+  <div class="taskhd"><span class="tn">Задание № 1</span><h2 style="margin:0">По таблице определите связь</h2></div>
+  <table class="st" style="margin-top:8px">
+    <tr><th>x</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr>
+    <tr><th>y</th><td>8</td><td>6</td><td>5</td><td>3</td><td>1</td></tr>
+  </table>
+  <div class="qrow" style="margin-top:14px"><span class="l">А)</span><p>Нарисуйте точки (x; y) в тетради.</p></div>
+  <div class="qrow"><span class="l">Б)</span><p>Какая связь? <span class="ans"><span>обратная</span></span></p></div>
+  <div class="qrow"><span class="l">В)</span><p>Что произойдёт с облаком, если все y увеличить на 2? <span class="ans"><span>поднимется, наклон сохранится</span></span></p></div>
+</div>
+<aside>Работа в парах, 2–3 минуты. Затем проверка. Ответы: (1;8), (2;6), (3;5), (4;3), (5;1) — вниз направо, обратная связь.</aside>
+</section>
+
+<!-- 10 -->
+<section class="slide" data-stage="7"><div class="stagetag"><b>Этап 7</b> · Закрепление · 9 мин</div>
+<div class="inner">
+  <div class="taskhd"><span class="tn">Задание № 2</span><h2 style="margin:0">Прочитайте диаграмму</h2></div>
+  <p style="font-size:21px">На рисунке — 8 точек: (1;1), (2;2), (3;2), (4;4), (5;5), (6;4), (7;7), (8;8).</p>
+  <div class="qrow" style="margin-top:12px"><span class="l">А)</span><p>Есть ли связь? <span class="ans"><span>да, прямая</span></span></p></div>
+  <div class="qrow"><span class="l">Б)</span><p>Есть ли точки, которые «выбиваются»? <span class="ans"><span>нет резких выбросов</span></span></p></div>
+  <div class="qrow"><span class="l">В)</span><p>Можно ли сказать, что y растёт при росте x? <span class="ans"><span>да, в целом</span></span></p></div>
+</div>
+<aside>Полезно нарисовать точки на доске. Подчеркнуть, что вывод делается по общей картине, а не по одной точке.</aside>
+</section>
+
+<!-- 11 -->
+<section class="slide" data-stage="7"><div class="stagetag"><b>Этап 7</b> · Закрепление · 9 мин</div>
+<div class="inner">
+  <div class="taskhd"><span class="tn">Задание № 3 ⭐</span><h2 style="margin:0">Придумайте свой пример</h2></div>
+  <div class="row">
+    <div class="col card"><h3>Прямая связь</h3><p style="font-size:21px">Опишите два признака, у которых при росте одного растёт другой. Нарисуйте примерное облако точек.</p></div>
+    <div class="col card"><h3>Обратная связь</h3><p style="font-size:21px">Опишите два признака, у которых при росте одного другой убывает.</p></div>
+    <div class="col card soft"><h3>Без связи</h3><p style="font-size:21px">Приведите пример двух признаков, между которыми нет связи.</p></div>
+  </div>
+</div>
+<aside>Творческое задание. Заслушать 2–3 ответа. Учить отличать бытовые суждения от данных.</aside>
+</section>
+
+<!-- 12 -->
+<section class="slide" data-stage="8"><div class="stagetag"><b>Этап 8</b> · Исследование · 12 мин</div>
+<div class="inner">
+  <h2>Исследовательская работа «Что с чем связано?» 🔎</h2>
+  <div class="rule" style="font-size:22px"><b>Вопрос исследования:</b> как по таблице двух признаков построить диаграмму рассеивания и определить, есть ли связь и какая она?</div>
+  <div class="g4" style="grid-template-columns:repeat(5,1fr);gap:12px;margin-top:14px">
+    <div class="tile"><div class="e">💭</div><b>1. Гипотеза</b><span>предположи вид связи</span></div>
+    <div class="tile"><div class="e">📊</div><b>2. Построение</b><span>отметь точки по таблице</span></div>
+    <div class="tile"><div class="e">⚖️</div><b>3. Сравнение</b><span>что совпало с гипотезой</span></div>
+    <div class="tile"><div class="e">🧪</div><b>4. Опыты</b><span>меняем данные</span></div>
+    <div class="tile"><div class="e">📤</div><b>5. Отчёт</b><span>в Umaclass</span></div>
+  </div>
+  <div class="row" style="margin-top:14px;align-items:center">
+    <div class="col card blue"><p style="font-size:20px">📱 Откройте ссылку из Umaclass на телефоне. Выберите <b>свой вариант</b> (1–4): 👟 обувь и рост, 🌡️ температура и мороженое, 📚 время и оценка, 🚗 скорость и расход. Стройте в тетради, проверяйте на сайте.</p></div>
+    <button class="btn-o" id="toRs" type="button" style="font-size:21px;padding:12px 24px">Открыть исследование →</button>
+  </div>
+</div>
+<aside id="rsKey">Ответы по вариантам появятся здесь.</aside>
+</section>
+
+<!-- 13 -->
+<section class="slide" data-stage="9"><div class="stagetag"><b>Этап 9</b> · Рефлексия · 2 мин</div>
+<div class="inner">
+  <h2>Продолжите фразу</h2>
+  <div class="row">
+    <div class="col">
+      <div class="card" style="margin-bottom:10px"><p>🔍 Диаграмма рассеивания — это…</p></div>
+      <div class="card" style="margin-bottom:10px"><p>⚖️ В исследовании я обнаружил(а), что…</p></div>
+      <div class="card" style="margin-bottom:10px"><p>🎯 Связь прямая, если…</p></div>
+      <div class="card"><p>🤔 Самым трудным сегодня было…</p></div>
+    </div>
+    <div class="card soft" style="width:460px;flex:none">
+      <h3>Запомнили?</h3>
+      <p style="font-size:21px">✔ Точка = один объект с парой (x; y)</p>
+      <p style="font-size:21px;margin-top:6px">✔ Прямая связь — облако вверх направо</p>
+      <p style="font-size:21px;margin-top:6px">✔ Обратная — вниз направо</p>
+      <p style="font-size:21px;margin-top:6px">✔ Нет связи — облако без направления</p>
+      <p style="font-size:21px;margin-top:6px">✔ Связь ≠ причина</p>
+    </div>
+  </div>
+</div>
+<aside>Можно попросить 2–3 учеников зачитать свой вывод из исследования (шаг 3).</aside>
+</section>
+
+<!-- 14 -->
+<section class="slide" data-stage="10"><div class="stagetag"><b>Этап 10</b> · Домашнее задание · 1 мин</div>
+<div class="inner">
+  <h2>Домашнее задание</h2>
+  <div class="row">
+    <div class="col card"><h3>1. Исследование</h3><p style="font-size:22px">Если не успели — закончить и отправить отчёт в Umaclass. Ссылка та же, ответы сохраняются на телефоне.</p></div>
+    <div class="col card"><h3>2. Задача</h3><p style="font-size:22px">По таблице постройте диаграмму рассеивания и определите вид связи:</p>
+      <p style="font-size:19px;margin-top:6px">x: 1,2,3,4,5; y: 10,9,7,6,4.</p>
+    </div>
+    <div class="col card soft"><h3>3. ⭐ Придумай</h3><p style="font-size:22px">Придумайте две пары признаков: одну с прямой связью, одну — без связи. Нарисуйте примерные облака точек.</p></div>
+  </div>
+  <div style="margin-top:26px;text-align:center"><button class="btn-o" id="toRs2" type="button" style="font-size:22px;padding:12px 26px">Открыть исследование →</button></div>
+</div>
+<aside>Ответ: точки идут вниз направо — обратная связь.</aside>
+</section>
+
+</div>
+<div id="notes"></div>
+<div id="bar"></div>
+</div>
+
+<!-- ============ ИССЛЕДОВАНИЕ ============ -->
+<div id="rs">
+  <header><div class="wrap"><span class="tl">🔍 Вероятность и статистика · 8 класс</span><span class="sub">Исследовательская работа</span><button class="tolesson" id="toLesson" type="button">к уроку</button></div></header>
+  <main class="wrap">
+    <div class="eyebrow">Исследовательская работа <span>около 15 минут</span></div>
+    <h1>Что с чем связано?</h1>
+    <p class="lead">Исследуй два числовых ряда: построй диаграмму рассеивания, определи, есть ли связь между признаками, сравни с гипотезой.</p>
+
+    <div class="card">
+      <div class="g2">
+        <label class="f" style="margin-top:0"><span>Фамилия и имя</span><input type="text" data-k="name" placeholder="Иванов Иван" autocomplete="name"></label>
+        <label class="f" style="margin-top:0"><span>Класс</span><input type="text" data-k="cls" placeholder="8 А"></label>
+      </div>
+      <div style="margin-top:14px;font-weight:800">Вариант</div>
+      <div class="vcards" id="vcards"></div>
+    </div>
+
+    <div class="card amber" id="story"></div>
+
+    <div class="card">
+      <h2><span class="bn">1</span>Гипотеза</h2>
+      <p style="margin-top:8px">Посмотри на пары признаков, <b>ничего не строя</b>. Какая связь между ними?</p>
+      <div class="pills" id="hyp"></div>
+      <label class="f"><span>Почему ты так думаешь?</span><textarea data-k="hypWhy" placeholder="Например: я думаю, что при увеличении x значение y тоже растёт"></textarea></label>
+    </div>
+
+    <div class="card">
+      <h2><span class="bn">2</span>Построй диаграмму рассеивания</h2>
+      <p style="margin-top:8px">Перенеси точки из таблицы на координатную плоскость. Отмечай точки по одной, проверяя себя.</p>
+      <details><summary>📌 Памятка: как строить</summary><div class="in">
+        <p><b>Оси:</b> горизонтальная — X, вертикальная — Y.</p>
+        <p><b>Масштаб:</b> выбери так, чтобы все значения поместились и было удобно.</p>
+        <p><b>Точка:</b> для каждой пары (x; y) поставь точку.</p>
+        <p><b>Вывод:</b> посмотри, в какую сторону вытянуто облако точек.</p>
+      </div></details>
+      <table class="calc grid" id="calc"></table>
+      <div class="devbox" id="dev"></div>
+      <div class="actions"><button class="btn or" id="chk" type="button">Проверить таблицу</button><span class="fb" id="chkFb"></span></div>
+    </div>
+
+    <div class="card" id="cmpCard">
+      <h2><span class="bn">3</span>Определи вид связи и сделай вывод</h2>
+      <div id="cmp"></div>
+    </div>
+
+    <div class="card soft">
+      <h2><span class="bn">5</span>Сдай работу</h2>
+      <p class="status" id="status" style="margin-top:10px"></p>
+      <ol class="howto">
+        <li>Нажми <b>«Скопировать отчёт»</b>.</li>
+        <li>Открой задание в Umaclass и вставь текст в поле ответа: долгое нажатие → «Вставить» или Ctrl + V.</li>
+      </ol>
+      <div class="actions">
+        <button class="btn mint" id="copyrep" type="button">Скопировать отчёт</button>
+        <a class="btn coral" id="umalink" href="#" target="_blank" rel="noopener" style="display:none">Открыть Umaclass</a>
+      </div>
+      <details class="w"><summary>Посмотреть, что отправится</summary><pre id="preview"></pre></details>
+      <label class="f" id="manualWrap" style="display:none"><span>Не скопировалось? Выдели текст и скопируй вручную</span><textarea id="manual" readonly style="min-height:180px"></textarea></label>
+    </div>
+    <button class="reset" id="reset" type="button">Начать заново (всё стереть)</button>
+    <div class="confirm" id="confirm"><span class="small">Точно стереть все ответы?</span><button id="yesreset" type="button" style="background:#C9482A;color:#fff">Да, стереть</button><button id="noreset" type="button" style="background:#fff">Нет</button></div>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="application/json" id="stages">[["Оргмомент",1],["Актуализация",4],["Мотивация",3],["Тема и цель",1],["Новое знание",12],["Физминутка",2],["Закрепление",9],["Исследование",12],["Рефлексия",2],["Домашнее задание",1]]</script>
+<script>
+/* ===== Настройки для учителя ===== */
+const CONFIG={
+  umaclassUrl:"",                 // ссылка на задание в Umaclass (появится кнопка «Открыть Umaclass»)
+  storageKey:"rs-scatter-8-v1"
+};
+
+const $=(s,el=document)=>el.querySelector(s),$$=(s,el=document)=>[...el.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const has=v=>String(v??"").trim()!=="";
+const V=(v,d="—")=>has(v)?String(v).trim():d;
+const r2=x=>Math.round((x+Number.EPSILON)*100)/100;
+const fmt=x=>{if(x===null||x===undefined||isNaN(x))return "—";const s=String(r2(x)).replace(".",",");return s.replace(/^-/,"−");};
+const parseNum=s=>{const t=String(s??"").trim().replace(/\s/g,"").replace(/[−–—]/g,"-").replace(",",".");if(t===""||t==="-")return NaN;return Number(t);};
+
+/* ===== Статистика ===== */
+function stats(v){
+  const n=v.length,s=[...v].sort((a,b)=>a-b);
+  const mean=v.reduce((a,b)=>a+b,0)/n;
+  const med=n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2;
+  const cnt=new Map();v.forEach(x=>cnt.set(x,(cnt.get(x)||0)+1));
+  const mx=Math.max(...cnt.values());
+  const modes=mx>1?[...cnt.entries()].filter(e=>e[1]===mx).map(e=>e[0]).sort((a,b)=>a-b):[];
+  const range=s[n-1]-s[0];
+  const D=v.reduce((a,x)=>a+(x-mean)**2,0)/n;
+  return {n,mean,med,modes,range,D,S:Math.sqrt(D),min:s[0],max:s[n-1]};
+}
+const modeStr=m=>m.length?m.map(fmt).join("; "):"нет";
+const KEYS=[
+  {k:"mean",nm:"Среднее",sym:'<span class="fm"><i class="ov">x</i></span>'},
+  {k:"med",nm:"Медиана",sym:"Me"},
+  {k:"mode",nm:"Мода",sym:"Mo"},
+  {k:"range",nm:"Размах",sym:"R"},
+  {k:"D",nm:"Дисперсия",sym:'<span class="fm"><i>D</i></span>'},
+  {k:"S",nm:"Ст. отклонение",sym:'<span class="fm"><i>S</i></span>'}
+];
+const val=(st,k)=>k==="mode"?(st.modes.length===1?st.modes[0]:NaN):st[k];
+
+/* ===== Навигация презентации ===== */
+const deck=$("#deck"),slides=$$(".slide"),bar=$("#bar"),notes=$("#notes");let cur=0;
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);deck.style.transform="scale("+s+")";}
+addEventListener("resize",fit);fit();
+const stages=JSON.parse($("#stages").textContent);
+const stEls=stages.map((s,i)=>{const d=document.createElement("div");d.className="st";d.textContent=({"Домашнее задание":"Дом. задание"})[s[0]]||s[0];d.title=s[0]+" — "+s[1]+" мин";
+  d.onclick=()=>{const k=slides.findIndex(x=>+x.dataset.stage===i+1);if(k>=0)go(k,"all");};return d;});
+const mk=(t,f,ti)=>{const b=document.createElement("button");b.className="nb";b.textContent=t;b.onclick=f;if(ti)b.title=ti;return b;};
+const cnt=document.createElement("div");cnt.className="cnt";
+const bN=mk("✎",()=>toggleNotes(),"Заметки учителю (N)");
+bar.append(mk("‹",()=>prev()),...stEls,cnt,bN,mk("🔎",()=>{location.hash="research";},"Исследовательская работа"),mk("›",()=>next()));
+function toggleNotes(){notes.classList.toggle("on");bN.classList.toggle("on",notes.classList.contains("on"));}
+function go(k,mode){
+  slides[cur].classList.remove("active");cur=Math.max(0,Math.min(slides.length-1,k));
+  const s=slides[cur];s.classList.add("active");
+  $$(".step,.ans",s).forEach(e=>e.classList.toggle("shown",mode==="all"));
+  const stg=+s.dataset.stage;stEls.forEach((e,i)=>{e.classList.toggle("cur",i+1===stg);e.classList.toggle("done",i+1<stg);});
+  cnt.textContent=(cur+1)+" / "+slides.length;
+  const a=s.querySelector("aside");notes.innerHTML="<b>Учителю:</b> "+(a?a.innerHTML:"—");
+  if(!isRs()){try{history.replaceState(null,"","#"+(cur+1));}catch(e){}}
+}
+function next(){const s=slides[cur],h=s.querySelector(".step:not(.shown),.ans:not(.shown)");if(h){h.classList.add("shown");return;}if(cur<slides.length-1)go(cur+1);}
+function prev(){if(cur>0)go(cur-1,"all");}
+addEventListener("keydown",e=>{
+  if(isRs())return;
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.target.closest&&e.target.closest("input,select,textarea"))return;
+  const k=e.key;
+  if(["ArrowRight","PageDown"," ","Enter"].includes(k)){e.preventDefault();next();}
+  else if(["ArrowLeft","PageUp","Backspace"].includes(k)){e.preventDefault();prev();}
+  else if("fFаА".includes(k)&&k.length===1){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});}
+  else if("nNтТ".includes(k)&&k.length===1)toggleNotes();
+  else if(k==="Home"){go(0);}
+});
+document.addEventListener("click",e=>{const a=e.target.closest(".ans");if(a)a.classList.add("shown");});
+$("#toRs").onclick=$("#toRs2").onclick=()=>{location.hash="research";};
+
+/* ===== ИССЛЕДОВАНИЕ: данные ===== */
+const VARS=[
+ {e:"👟",t:"Обувь и рост",uX:"размер обуви",uY:"рост, см",
+  q:"У 10 учеников записали размер обуви и рост. Есть ли связь между этими признаками?",
+  data:[[36,150],[37,152],[38,155],[39,158],[39,160],[40,162],[41,165],[42,168],[43,170],[44,172]]},
+ {e:"🌡️",t:"Температура и мороженое",uX:"температура, °C",uY:"порций",
+  q:"В киоске 10 дней записывали температуру и число проданных порций мороженого. Есть ли связь?",
+  data:[[12,20],[15,28],[18,35],[20,42],[22,50],[24,60],[26,68],[28,75],[30,85],[32,90]]},
+ {e:"📚",t:"Время и оценка",uX:"часов подготовки",uY:"балл",
+  q:"Десять учеников готовились к контрольной разное время. Есть ли связь между временем подготовки и баллом?",
+  data:[[1,55],[2,60],[3,62],[4,70],[5,72],[6,78],[7,80],[8,85],[9,88],[10,92]]},
+ {e:"🚗",t:"Скорость и расход",uX:"скорость, км/ч",uY:"расход, л/100 км",
+  q:"Для автомобиля замерили расход топлива при разной скорости. Какая связь?",
+  data:[[40,9],[50,8.5],[60,7.8],[70,7.2],[80,7.5],[90,8],[100,8.8],[110,9.6],[120,10.5],[130,11.5]]}
+];
+const SER=["A"];
+function vinfo(i){const V=VARS[i];const xs=V.data.map(p=>p[0]),ys=V.data.map(p=>p[1]);return {V,xs,ys};}
+
+$("#rsKey").innerHTML="Исследование — вопрос: как по таблице двух признаков построить диаграмму рассеивания и определить вид связи. Ключ:<br>"+
+ VARS.map((V,i)=>{
+  const xs=V.data.map(p=>p[0]),ys=V.data.map(p=>p[1]);
+  const mx=xs.reduce((a,b)=>a+b,0)/xs.length,my=ys.reduce((a,b)=>a+b,0)/ys.length;
+  let num=0,dx=0,dy=0;V.data.forEach(([x,y])=>{num+=(x-mx)*(y-my);dx+=(x-mx)**2;dy+=(y-my)**2;});
+  const r=num/Math.sqrt(dx*dy);
+  let kind="прямая";if(r<-0.3)kind="обратная";if(Math.abs(r)<0.3)kind="слабая / нет явной связи";
+  return `<b>В${i+1} ${V.e}</b> ${V.t}: r ≈ ${fmt(r)} → <b>${kind}</b> связь.`;
+ }).join("<br>");
+
+const blank=()=>({name:"",cls:"",v:-1,hyp:"",hypWhy:"",calc:{},checks:0,calcOk:false,cmp:{},concl:{},win:{}});
+let S=blank();
+function load(){try{const r=localStorage.getItem(CONFIG.storageKey);if(r)S=Object.assign(blank(),JSON.parse(r));}catch(e){}}
+function save(){try{localStorage.setItem(CONFIG.storageKey,JSON.stringify(S));}catch(e){}}
+
+function renderVars(){
+  $("#vcards").innerHTML=VARS.map((V,i)=>`<button type="button" class="vc ${S.v===i?"sel":""}" data-v="${i}"><span class="e">${V.e}</span><b>Вариант ${i+1}</b><small>${V.t}</small></button>`).join("");
+  $$("#vcards .vc").forEach(b=>b.onclick=()=>{const i=+b.dataset.v;if(i===S.v)return;
+    const keep={name:S.name,cls:S.cls};S=Object.assign(blank(),keep,{v:i});save();renderAll();});
+}
+function renderStory(){
+  const el=$("#story");
+  if(S.v<0){el.innerHTML=`<p style="font-weight:800">👆 Выбери свой вариант — его назовёт учитель.</p>`;return;}
+  const {V}=vinfo(S.v);
+  el.innerHTML=`<div class="eyebrow" style="color:#b8650f">Вариант ${S.v+1} <span>${V.e} ${V.t}</span></div><p style="font-size:18px">${V.q}</p>
+   <div class="series"><div class="ser" style="background:#fff"><div class="nm"><em>Данные</em></div><div class="chips">${V.data.map(([x,y])=>`<span>(${fmt(x)}; ${fmt(y)})</span>`).join("")}</div></div></div>`;
+}
+function renderHyp(){
+  const opts=S.v<0?[]:[["direct","Прямая"],["inverse","Обратная"],["none","Связи нет"]];
+  $("#hyp").innerHTML=opts.map(o=>`<button type="button" class="pill ${S.hyp===o[0]?"sel":""}" data-h="${o[0]}">${o[1]}</button>`).join("")||`<span class="small">Сначала выбери вариант.</span>`;
+  $$("#hyp .pill").forEach(b=>b.onclick=()=>{S.hyp=b.dataset.h;save();renderHyp();upd();});
+}
+
+function calcCorrect(k,ser){const {V}=vinfo(S.v);const xs=V.data.map(p=>p[0]),ys=V.data.map(p=>p[1]);const vals=k==="meanX"?xs:k==="meanY"?ys:null;
+  if(!vals)return null;
+  const x=parseNum((S.calc[ser+k])??"");if(isNaN(x))return null;
+  const t=vals.reduce((a,b)=>a+b,0)/vals.length;
+  return Math.abs(x-t)<=0.06;
+}
+function renderCalc(){
+  const el=$("#calc");
+  if(S.v<0){el.innerHTML=`<tr><td class="small">Сначала выбери вариант.</td></tr>`;return;}
+  const {V}=vinfo(S.v);
+  el.innerHTML=`<tr><th>Характеристика</th><th>Значение</th></tr>`+
+   `<tr><td class="nm">Среднее X <small>x̄</small></td><td><input type="text" inputmode="decimal" data-c="meanX" value="${esc(S.calc["meanX"]||"")}" placeholder="?"></td></tr>`+
+   `<tr><td class="nm">Среднее Y <small>ȳ</small></td><td><input type="text" inputmode="decimal" data-c="meanY" value="${esc(S.calc["meanY"]||"")}" placeholder="?"></td></tr>`;
+  $$("#calc input").forEach(inp=>inp.oninput=()=>{S.calc[inp.dataset.c]=inp.value;inp.classList.remove("ok","no");save();upd();});
+}
+function doCheck(){
+  if(S.v<0)return;
+  S.checks++;
+  let ok=0,filled=0;
+  ["meanX","meanY"].forEach(k=>{const c=calcCorrect(k,"A");if(c!==null)filled++;if(c)ok++;});
+  S.calcOk=ok===2;
+  save();renderCalc();
+  const fb=$("#chkFb");
+  fb.className="fb "+(S.calcOk?"ok":"no");
+  fb.textContent=S.calcOk?"✓ Всё верно! Переходи к сравнению.":`Верно ${ok} из 2. Проверь средние.`;
+  renderCmp();upd();
+}
+
+function cmpQ(){
+  if(S.v<0)return [];
+  const {V}=vinfo(S.v);
+  return [
+   {id:"c1",lv:"вид связи",q:"Какая связь между признаками?",type:"one",opts:[["direct","Прямая"],["inverse","Обратная"],["none","Связи нет"]],ans: (()=>{const xs=V.data.map(p=>p[0]),ys=V.data.map(p=>p[1]);let num=0,dx=0,dy=0;const mx=xs.reduce((a,b)=>a+b,0)/xs.length,my=ys.reduce((a,b)=>a+b,0)/ys.length;V.data.forEach(([x,y])=>{num+=(x-mx)*(y-my);dx+=(x-mx)**2;dy+=(y-my)**2;});const r=num/Math.sqrt(dx*dy);return r>0.3?["direct"]:r<-0.3?["inverse"]:["none"];})()},
+   {id:"c2",lv:"вывод",q:"Совпадает ли это с твоей гипотезой?",type:"one",opts:[["yes","Да"],["no","Нет"]],ans:["yes","no"],hint:"неважно, важно, что расчёт точнее"},
+   {id:"c3",lv:"объяснение",q:"Как по диаграмме рассеивания определить вид связи?",type:"one",opts:[["dir","По направлению облака точек"],["avg","По средним значениям"],["dots","По количеству точек"]],ans:["dir"]}
+  ];
+}
+function qHTML(q,a){
+  const done=a&&a.checked;
+  let h=`<div class="q ${done?(a.ok?"ok":"no"):""}" data-q="${q.id}"><span class="lv">${q.lv}</span><div class="qq">${q.q}</div>`;
+  if(q.type==="one")h+=`<div class="pills">${q.opts.map(o=>`<button type="button" class="pill ${(a&&a.v||[])[0]===o[0]?(done?(a.ok?"okp":"nop"):"sel"):""}" data-o="${o[0]}">${o[1]}</button>`).join("")}</div>`;
+  h+=`<div class="fb ${done?(a.ok?"ok":"no"):""}">${done?(a.ok?"✓ Верно!":"✗ Пока неверно — "+(q.hint||"посмотри ещё раз")):""}</div></div>`;
+  return h;
+}
+function bindQ(root,qs,store,after){
+  qs.forEach(q=>{const box=$(`[data-q="${q.id}"]`,root);if(!box)return;
+    const check=v=>{let ok;
+      if(q.type==="cb"){ok=v.length===q.ans.length&&v.every(x=>q.ans.includes(x));}
+      else if(q.type==="one"){ok=q.ans.includes(v[0]);}
+      else{ok=q.ans.every((t,i)=>Math.abs(parseNum(v[i])-t)<0.06);}
+      store[q.id]={v,checked:true,ok};save();after();};
+    if(q.type==="cb")$(".go",box).onclick=()=>check($$("input:checked",box).map(x=>x.value));
+    if(q.type==="one")$$(".pill",box).forEach(b=>b.onclick=()=>check([b.dataset.o]));
+    if(q.type==="num"){$(".go",box).onclick=()=>check($$("input",box).map(x=>x.value));
+      $$("input",box).forEach(x=>{x.oninput=()=>{store[q.id]=Object.assign(store[q.id]||{},{v:$$("input",box).map(y=>y.value),checked:false});save();upd();};});}
+  });
+}
+function renderCmp(){
+  const el=$("#cmp");
+  if(S.v<0){el.innerHTML=`<p class="small" style="margin-top:8px">Сначала выбери вариант.</p>`;return;}
+  const qs=cmpQ();
+  let h=qs.map(q=>qHTML(q,S.cmp[q.id])).join("");
+  h+=`<label class="f"><span>Почему средние значения не показывают вид связи?</span><textarea data-k="whyNot" placeholder="Потому что…">${esc(S.whyNot||"")}</textarea></label>`;
+  el.innerHTML=h;
+  bindQ(el,qs,S.cmp,()=>{renderCmp();upd();});
+  bindText(el);
+}
+
+function bindText(root){$$("[data-k]",root).forEach(el=>{if(el.tagName==="TEXTAREA"&&!el.value&&S[el.dataset.k])el.value=S[el.dataset.k];el.oninput=()=>{S[el.dataset.k]=el.value;save();upd();};});}
+
+function report(){
+  const L=["ИССЛЕДОВАТЕЛЬСКАЯ РАБОТА «ЧТО С ЧЕМ СВЯЗАНО?»",`Ученик: ${V(S.name)}, ${V(S.cls,"класс не указан")}`];
+  if(S.v<0){L.push("Вариант не выбран.");return L.join("\n");}
+  const {V:VV}=vinfo(S.v);
+  L.push(`Вариант ${S.v+1}: ${VV.t}`,`Данные: ${VV.data.map(p=>`(${p[0]};${p[1]})`).join("; ")}`,"");
+  const hn={direct:"прямая",inverse:"обратная",none:"связи нет"};
+  L.push(`1. ГИПОТЕЗА: ${S.hyp?hn[S.hyp]:"не выбрано"}`,`   почему: ${V(S.hypWhy)}`,"");
+  L.push(`2. СРЕДНИЕ: X = ${V(S.calc.meanX)}, Y = ${V(S.calc.meanY)} (проверок: ${S.checks})`,"");
+  L.push(`3. ВИД СВЯЗИ: ${S.cmp.c1&&S.cmp.c1.v[0]?hn[S.cmp.c1.v[0]]:"не выбрано"}`);
+  L.push(`   совпало с гипотезой: ${S.cmp.c2&&S.cmp.c2.v[0]==="yes"?"да":"нет"}`);
+  L.push(`   как определили: ${S.cmp.c3&&S.cmp.c3.v[0]==="dir"?"по направлению облака точек":"не выбрано"}`,"");
+  L.push("4. ВЫВОД: "+V(S.whyNot,"—"));
+  return L.join("\n");
+}
+function upd(){
+  $("#preview").textContent=report();
+  const st=$("#status");
+  if(S.v<0){st.textContent="Сначала выбери вариант.";st.className="status warn";return;}
+  st.textContent="Готово к отправке.";
+  st.className="status okk";
+}
+function renderAll(){renderVars();renderStory();renderHyp();renderCalc();renderCmp();upd();bindText(document);}
+
+function isRs(){return document.body.classList.contains("rsmode");}
+function enterRs(){
+  document.body.classList.add("rsmode");document.body.classList.remove("deckmode");
+  location.hash="research";renderAll();
+}
+function exitRs(){
+  document.body.classList.remove("rsmode");document.body.classList.add("deckmode");
+  location.hash="";fit();
+}
+window.addEventListener("hashchange",()=>{
+  if(location.hash==="research"){if(!isRs())enterRs();}
+  else{if(isRs())exitRs();}
+});
+$("#toLesson").onclick=()=>{location.hash="";};
+if(location.hash==="research")enterRs();
+
+$("#copyrep").onclick=async()=>{
+  const t=report();
+  try{await navigator.clipboard.writeText(t);toast("Отчёт скопирован!");}catch(e){
+    const m=$("#manual");m.value=t;$("#manualWrap").style.display="block";m.select();toast("Выдели и скопируй вручную");
+  }
+};
+$("#preview").textContent=report();
+$("#reset").onclick=()=>$("#confirm").classList.add("show");
+$("#noreset").onclick=()=>$("#confirm").classList.remove("show");
+$("#yesreset").onclick=()=>{S=blank();save();$("#confirm").classList.remove("show");renderAll();toast("Стёрто");};
+if(CONFIG.umaclassUrl){const a=$("#umalink");a.href=CONFIG.umaclassUrl;a.style.display="inline-flex";}
+
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._tm);t._tm=setTimeout(()=>t.classList.remove("show"),2200);}
+
+load();
+if(location.hash==="research")enterRs();
+else { /* deck */ }
+</script>
+</body>
+</html>
